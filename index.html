@@ -1,0 +1,297 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>INTEGRALES POR PARTES</title>
+    <style>
+        :root {
+            --bg-color: #fdfaf9;
+            --container-bg: #ffffff;
+            --primary-red: #d9534f;
+            --dark-red: #731c19;
+            --light-red: #f9ebea;
+            --border-color: #f2dede;
+            --text-color: #4a2827;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background-color: var(--bg-color);
+            color: var(--text-color);
+            margin: 0;
+            padding: 20px;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            min-height: 100vh;
+        }
+
+        .container {
+            background-color: var(--container-bg);
+            padding: 30px;
+            border-radius: 12px;
+            box-shadow: 0 8px 24px rgba(115, 28, 25, 0.06);
+            max-width: 580px;
+            width: 100%;
+            border: 1px solid var(--border-color);
+        }
+
+        h1 {
+            color: var(--dark-red);
+            text-align: center;
+            margin-bottom: 5px;
+            font-size: 24px;
+            letter-spacing: 1px;
+            font-weight: 800;
+        }
+
+        p.subtitle {
+            text-align: center;
+            color: #a94442;
+            font-size: 14px;
+            margin-bottom: 25px;
+        }
+
+        .input-group {
+            display: flex;
+            gap: 10px;
+            margin-bottom: 15px;
+        }
+
+        input[type="text"] {
+            flex: 1;
+            padding: 12px;
+            border: 2px solid var(--light-red);
+            border-radius: 8px;
+            font-size: 16px;
+            outline: none;
+            color: var(--dark-red);
+            background-color: #fff;
+        }
+
+        input[type="text"]:focus {
+            border-color: var(--primary-red);
+        }
+
+        button.btn-integrar {
+            background-color: var(--primary-red);
+            color: white;
+            border: none;
+            padding: 12px 20px;
+            border-radius: 8px;
+            font-size: 16px;
+            cursor: pointer;
+            font-weight: bold;
+        }
+
+        .ejemplos-container {
+            margin-bottom: 20px;
+            background-color: #fffdfd;
+            padding: 12px;
+            border-radius: 8px;
+            border: 1px dashed var(--primary-red);
+        }
+
+        .botones-ejemplo {
+            display: flex;
+            gap: 8px;
+            flex-wrap: wrap;
+        }
+
+        .btn-ejemplo {
+            background-color: #fff;
+            border: 1px solid var(--light-red);
+            color: var(--dark-red);
+            padding: 6px 12px;
+            border-radius: 6px;
+            font-size: 13px;
+            cursor: pointer;
+        }
+
+        .btn-ejemplo:hover {
+            background-color: var(--light-red);
+        }
+
+        .resultado-box {
+            margin-top: 25px;
+            padding: 20px;
+            border-left: 4px solid var(--primary-red);
+            background-color: #fffdfd;
+            border-radius: 0 8px 8px 0;
+            display: none;
+        }
+
+        .seccion-paso {
+            margin-bottom: 20px;
+        }
+
+        .titulo-paso {
+            font-weight: bold;
+            font-size: 14px;
+            color: #a94442;
+            margin-bottom: 8px;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+        }
+
+        .bloque-operacion {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            font-size: 16px;
+            flex-wrap: wrap;
+        }
+
+        .flecha {
+            color: #a94442;
+            font-weight: bold;
+        }
+
+        .caja-mat {
+            font-family: 'Courier New', Courier, monospace;
+            background-color: #fdf5f5;
+            padding: 6px 12px;
+            border-radius: 4px;
+            color: var(--dark-red);
+            font-weight: bold;
+            display: inline-flex;
+            align-items: center;
+        }
+
+        /* Cuadrícula organizada para los componentes iniciales */
+        .tabla-partes {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 10px;
+            width: 100%;
+        }
+
+        .columna-mat {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+    </style>
+</head>
+<body>
+
+<div class="container">
+    <h1>INTEGRALES POR PARTES</h1>
+    <p class="subtitle">Estructura matemática visual sin explicaciones de texto</p>
+    
+    <div class="input-group">
+        <input type="text" id="funcionInput" placeholder="Ej: x * cos(x)">
+        <button class="btn-integrar" onclick="calcularPorPartes()">Calcular</button>
+    </div>
+
+    <div class="ejemplos-container">
+        <div class="botones-ejemplo">
+            <button class="btn-ejemplo" onclick="cargarEjemplo('x * cos(x)')">x * cos(x)</button>
+            <button class="btn-ejemplo" onclick="cargarEjemplo('x * sen(x)')">x * sen(x)</button>
+            <button class="btn-ejemplo" onclick="cargarEjemplo('x * e^x')">x * e^x</button>
+        </div>
+    </div>
+
+    <div id="resultado" class="resultado-box"></div>
+</div>
+
+<script>
+function cargarEjemplo(funcion) {
+    document.getElementById('funcionInput').value = funcion;
+    calcularPorPartes();
+}
+
+function calcularPorPartes() {
+    const input = document.getElementById('funcionInput').value.trim();
+    const resultadoDiv = document.getElementById('resultado');
+    
+    if (!input) return;
+
+    try {
+        let partes = input.replace(/\s+/g, '').split('*');
+        let parteU = partes[0];      
+        let parteDv = partes[1];    
+
+        if (!parteDv) {
+            resultadoDiv.innerHTML = "<div style='color:red; font-weight:bold;'>Usa el formato: x * cos(x)</div>";
+            resultadoDiv.style.display = "block";
+            return;
+        }
+
+        let du = "dx";
+        let v = "";
+
+        if (parteDv.includes("cos(x)")) {
+            v = "sen(x)";
+        } else if (parteDv.includes("sen(x)")) {
+            v = "-cos(x)";
+        } else if (parteDv.includes("e^x")) {
+            v = "e^x";
+        } else {
+            resultadoDiv.innerHTML = "<div style='color:red; font-weight:bold;'>Función no soportada. Elige un ejemplo de la lista.</div>";
+            resultadoDiv.style.display = "block";
+            return;
+        }
+
+        let html = `<div style="font-weight:bold; margin-bottom:20px; color:var(--dark-red); font-size:18px;">&int; ${input} dx</div>`;
+        
+        // PASO 1: Identificación limpia de variables en columnas paralelas
+        html += `
+            <div class="seccion-paso">
+                <div class="titulo-paso">1. Obtención de componentes</div>
+                <div class="tabla-partes">
+                    <div class="columna-mat">
+                        <span>u =</span><span class="caja-mat">${parteU}</span>
+                        <span class="flecha">&rarr;</span>
+                        <span>du =</span><span class="caja-mat">${du}</span>
+                    </div>
+                    <div class="columna-mat">
+                        <span>dv =</span><span class="caja-mat">${parteDv} dx</span>
+                        <span class="flecha">&rarr;</span>
+                        <span>v =</span><span class="caja-mat">${v}</span>
+                    </div>
+                </div>
+            </div>`;
+
+        // PASO 2: Sustitución en la fórmula
+        let v_formateada = v.startsWith("-") ? `(${v})` : v;
+        html += `
+            <div class="seccion-paso">
+                <div class="titulo-paso">2. Estructuración: u &middot; v - &int; v &middot; du</div>
+                <div class="bloque-operacion">
+                    <span class="caja-mat">${parteU} &middot; ${v_formateada} - &int; ${v} dx</span>
+                </div>
+            </div>`;
+
+        // PASO 3: Integración de la segunda parte y salida final
+        let resultadoString = "";
+        if (parteDv.includes("cos(x)")) {
+            resultadoString = `${parteU}sen(x) + cos(x)`;
+        } else if (parteDv.includes("sen(x)")) {
+            resultadoString = `-${parteU}cos(x) + sen(x)`;
+        } else if (parteDv.includes("e^x")) {
+            resultadoString = `${parteU}e^x - e^x`;
+        }
+
+        html += `<hr style="border:0; border-top:1px solid var(--border-color); margin:20px 0;">`;
+        html += `
+            <div class="seccion-paso">
+                <div class="titulo-paso">3. Solución Final Simplificada</div>
+                <div class="caja-mat" style="display:flex; justify-content:center; padding:12px; font-size:18px; width:calc(100% - 24px);">
+                    ${resultadoString} + C
+                </div>
+            </div>`;
+
+        resultadoDiv.innerHTML = html;
+        resultadoDiv.style.display = "block";
+
+    } catch (error) {
+        resultadoDiv.innerHTML = "<div style='color:red; font-weight:bold;'>Error de formato.</div>";
+        resultadoDiv.style.display = "block";
+    }
+}
+</script>
+
+</body>
+</html>
